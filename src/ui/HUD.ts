@@ -17,6 +17,7 @@ import {
   getDistrictAt,
 } from '../world/hangzhouData';
 import { MinimapRenderer } from './Minimap';
+import { getCharacterPortraitSvg } from './Portraits';
 
 export type PauseTab = 'map' | 'missions' | 'garage' | 'achievements' | 'settings';
 
@@ -775,6 +776,26 @@ export class HUD {
     const spEl = byId('dialogue-speaker');
     const txtEl = byId('dialogue-text');
     if (!box || !spEl || !txtEl) return;
+
+    // Lazily inject stylized character portrait container on first dialogue
+    let portraitEl = byId('dialogue-portrait');
+    if (!portraitEl) {
+      box.style.display = 'flex';
+      box.style.alignItems = 'center';
+      box.style.gap = '14px';
+      portraitEl = document.createElement('div');
+      portraitEl.id = 'dialogue-portrait';
+      portraitEl.style.cssText =
+        'width:56px;height:56px;flex:0 0 56px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,184,108,0.45);box-shadow:0 4px 14px rgba(0,0,0,0.45);background:#0c1220;';
+      const contentWrap = document.createElement('div');
+      contentWrap.style.cssText = 'flex:1;min-width:0;';
+      contentWrap.appendChild(spEl);
+      contentWrap.appendChild(txtEl);
+      box.innerHTML = '';
+      box.appendChild(portraitEl);
+      box.appendChild(contentWrap);
+    }
+    portraitEl.innerHTML = getCharacterPortraitSvg(speaker);
 
     spEl.textContent = speaker;
     txtEl.textContent = text;

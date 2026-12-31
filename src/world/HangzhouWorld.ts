@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { AABB, RampDef } from '../types';
+import type { AABB, RampDef, TimePreset } from '../types';
 import {
   COLLECTIBLES,
   GARAGES,
@@ -25,8 +25,11 @@ import {
   createRoadTexture,
   createShopSignTexture,
   createSkyscraperTexture,
-  createWaterNormalTexture,
 } from './textures';
+import {
+  createHangzhouWaterMaterial,
+  updateHangzhouWaterUniforms,
+} from './WaterShader';
 
 interface CollectibleAnimRef {
   group: THREE.Group;
@@ -114,9 +117,9 @@ export class HangzhouWorld {
   public readonly collectibleMeshes: Map<string, THREE.Group>;
 
   private readonly landmarks: LandmarkBuildResult;
-  private readonly waterNormalTex: THREE.CanvasTexture;
-  private readonly westLakeWaterMat: THREE.MeshStandardMaterial;
-  private readonly qiantangWaterMat: THREE.MeshStandardMaterial;
+  private readonly westLakeWaterMat: THREE.ShaderMaterial;
+  private readonly qiantangWaterMat: THREE.ShaderMaterial;
+  private readonly defaultCamPos = new THREE.Vector3(0, 20, -120);
   private readonly skyscraperMats: THREE.MeshStandardMaterial[];
   private readonly qianjiangLightShowBands: QianjiangLightShowBand[];
   private readonly nightEmissiveMats: THREE.MeshStandardMaterial[];
@@ -145,8 +148,7 @@ export class HangzhouWorld {
     // 1. Ground terrain + sculpted hills (Sunset Hill & Solitary Hill) + river/lake basins
     this.buildTerrain();
 
-    // 2. Animated water (West Lake + Qiantang River), floating lotus clusters & Hubin Wooden Pier
-    this.waterNormalTex = createWaterNormalTexture();
+    // 2. Next-gen GLSL Fresnel water (West Lake + Qiantang River), floating lotus & Hubin Pier
     const { westLakeMat, qiantangMat } = this.buildWaterAndShorelines();
     this.westLakeWaterMat = westLakeMat;
     this.qiantangWaterMat = qiantangMat;
@@ -432,51 +434,57 @@ export class HangzhouWorld {
    *    floating lotus clusters (荷叶), and Hubin Wooden Boat Pier (-12, 0.2, -32).
    */
   private buildWaterAndShorelines(): {
-    westLakeMat: THREE.MeshStandardMaterial;
-    qiantangMat: THREE.MeshStandardMaterial;
+    westLakeMat: THREE.ShaderMaterial;
+    qiantangMat: THREE.ShaderMaterial;
   } {
-    this.waterNormalTex.repeat.set(22, 22);
+    const westLakeMat = createHangzhouWaterMaterial(false);
+    const qiantangMat = createHangzhouWaterMaterial(true);
 
-    const westLakeMat = new THREE.MeshStandardMaterial({
-      color: 0x0e5c6b,
-      emissive: 0x062933,
-      emissiveIntensity: 0.35,
-      normalMap: this.waterNormalTex,
-      normalScale: new THREE.Vector2(0.55, 0.55),
-      roughness: 0.14,
-      metalness: 0.42,
-      transparent: true,
-      opacity: 0.92,
-    });
+    // Subdivided radial elliptical water surface for smooth vertex waves across West Lake
+    const rings = 18;
+    const segs = 64;
+    const lakePos: number[] = [0, 0, 0];
+    const lakeUv: number[] = [0.5, 0.5];
+    const lakeIdx: number[] = [];
+    for (let r = 1; r <= rings; r++) {
+      const frac = r / rings;
+      for (let s = 0; s < segs; s++) {
+        const theta = (s / segs) * Math.PI * 2;
+        const x = Math.cos(theta) * frac * 174;
+        const z = Math.sin(theta) * frac * 166;
+        lakePos.push(x, 0, z);
+        lakeUv.push(0.5 + 0.5 * Math.cos(theta) * frac, 0.5 + 0.5 * Math.sin(theta) * frac);
+      }
+    }
+    for (let s = 0; s < segs; s++) {
+      const next = (s + 1) % segs;
+      lakeIdx.push(0, 1 + next, 1 + s);
+    }
+    for (let r = 1; r < rings; r++) {
+      const rowA = 1 + (r - 1) * segs;
+      const rowB = 1 + r * segs;
+      for (let s = 0; s < segs; s++) {
+        const next = (s + 1) % segs;
+        lakeIdx.push(rowA + s, rowA + next, rowB + next);
+        lakeIdx.push(rowA + s, rowB + next, rowB + s);
+      }
+    }
+    const lakeGeo = new THREE.BufferGeometry();
+    lakeGeo.setAttribute('position', new THREE.Float32BufferAttribute(lakePos, 3));
+    lakeGeo.setAttribute('uv', new THREE.Float32BufferAttribute(lakeUv, 2));
+    lakeGeo.setIndex(lakeIdx);
+    lakeGeo.computeVertexNormals();
 
-    const qiantangMat = new THREE.MeshStandardMaterial({
-      color: 0x0d4760,
-      emissive: 0x062235,
-      emissiveIntensity: 0.32,
-      normalMap: this.waterNormalTex,
-      normalScale: new THREE.Vector2(0.7, 0.7),
-      roughness: 0.16,
-      metalness: 0.48,
-      transparent: true,
-      opacity: 0.94,
-    });
-
-    // West Lake elliptical water surface centered at (-188, WATER_LEVEL, -32)
-    const lakeGeo = new THREE.CircleGeometry(1, 72);
-    lakeGeo.rotateX(-Math.PI / 2);
-    lakeGeo.scale(174, 1, 166);
     const westLake = new THREE.Mesh(lakeGeo, westLakeMat);
     westLake.position.set(-188, WATER_LEVEL, -32);
-    westLake.receiveShadow = true;
     westLake.userData.isDynamic = true;
     this.group.add(westLake);
 
-    // Qiantang River wide scenic water channel x ∈ [364, 442]
-    const riverGeo = new THREE.PlaneGeometry(80, WORLD_HALF_SIZE * 2 + 160);
+    // Qiantang River wide subdivided water channel x ∈ [364, 442]
+    const riverGeo = new THREE.PlaneGeometry(80, WORLD_HALF_SIZE * 2 + 160, 16, 72);
     riverGeo.rotateX(-Math.PI / 2);
     const qiantangRiver = new THREE.Mesh(riverGeo, qiantangMat);
     qiantangRiver.position.set(403, WATER_LEVEL, 0);
-    qiantangRiver.receiveShadow = true;
     qiantangRiver.userData.isDynamic = true;
     this.group.add(qiantangRiver);
 
@@ -2268,14 +2276,19 @@ export class HangzhouWorld {
    * Qianjiang New City LED Light Show, West Lake cruise boats, skyscraper window glow,
    * aviation beacons, streetlamps, rotating collectibles, and garage rings.
    */
-  public update(dt: number, elapsed: number, nightFactor: number): void {
+  public update(
+    _dt: number,
+    elapsed: number,
+    nightFactor: number,
+    preset: TimePreset = 'sunset',
+    cameraPos?: THREE.Vector3,
+  ): void {
     const nf = Math.max(0, Math.min(1, nightFactor));
+    const cam = cameraPos ?? this.defaultCamPos;
 
-    // Animate water normal-map ripple drift & night specular sheen
-    this.waterNormalTex.offset.x = (this.waterNormalTex.offset.x + dt * 0.032) % 1;
-    this.waterNormalTex.offset.y = (this.waterNormalTex.offset.y + dt * 0.022) % 1;
-    this.westLakeWaterMat.emissiveIntensity = 0.22 + 0.38 * nf + 0.05 * Math.sin(elapsed * 1.6);
-    this.qiantangWaterMat.emissiveIntensity = 0.2 + 0.34 * nf + 0.05 * Math.cos(elapsed * 1.4);
+    // Update custom GLSL Fresnel water shaders (waves, Fresnel reflection, raindrop rings, neon shimmer)
+    updateHangzhouWaterUniforms(this.westLakeWaterMat, elapsed, preset, cam);
+    updateHangzhouWaterUniforms(this.qiantangWaterMat, elapsed, preset, cam);
 
     // Update all 11 iconic landmarks (Music Fountain, Big Lotus LED wave, Three Pools, Golden Globe, etc.)
     this.landmarks.update(elapsed, nf);
