@@ -1,0 +1,24 @@
+{
+  "appId": "com.hangzhouvice.game",
+  "productName": "Hangzhou Vice VI",
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "dist/**/*",
+    "electron/**/*",
+    "package.json"
+  ],
+  "win": {
+    "target": ["nsis", "dir"],
+    "artifactName": "${productName}-Setup-${version}.${ext}"
+  },
+  "linux": {
+    "target": ["AppImage", "dir"],
+    "category": "Game"
+  },
+  "mac": {
+    "target": ["dmg"],
+    "category": "public.app-category.action-games"
+  }
+}

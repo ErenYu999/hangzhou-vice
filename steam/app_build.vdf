@@ -1,0 +1,30 @@
+"appbuild"
+{
+	// Replace 480 (Spacewar test ID) with your official Steamworks AppID
+	"appid" "480"
+	"desc" "Hangzhou Vice VI (杭城风云 VI：西湖霓虹) - v1.0.0 Steam Release"
+
+	// Output directory for SteamPipe build logs & manifests (relative to this VDF)
+	"buildoutput" "../release/steam_output"
+
+	// Project root directory shared by all depot VDFs (relative to this VDF)
+	"contentroot" ".."
+
+	// Automatically set this build live on a beta branch after upload (leave "" for manual promotion)
+	"setlive" "beta"
+
+	// Set to "1" to perform a dry-run preview without uploading to Steam servers
+	"preview" "0"
+
+	// Leave empty for standard SteamPipe upload
+	"local" ""
+
+	"depots"
+	{
+		// Windows x64 Depot (typically AppID + 1)
+		"481" "depot_build_win.vdf"
+
+		// Linux / SteamOS (Steam Deck) x64 Depot (typically AppID + 2)
+		"482" "depot_build_linux.vdf"
+	}
+}

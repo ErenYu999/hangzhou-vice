@@ -1,0 +1,32 @@
+"DepotBuildConfig"
+{
+	// SteamPipe Linux / SteamOS (Steam Deck) Depot Configuration
+	// Game: 杭城风云 VI：西湖霓虹 (Hangzhou Vice VI)
+	//
+	// Replace "482" with your assigned Steamworks Linux x64 Depot ID before release
+	// (corresponds to placeholder Spacewar AppID 480: 481 = Windows, 482 = Linux/SteamOS).
+	"DepotID" "482"
+
+	// Root directory relative to this VDF file (steam/) -> repository root
+	"ContentRoot" ".."
+
+	// Map the Electron Linux unpacked directory (produced by `npm run steam:build:linux`)
+	// into the root of the Steam installation folder.
+	"FileMapping"
+	{
+		"LocalPath" "release/linux-unpacked/*"
+		"DepotPath" "."
+		"recursive" "1"
+	}
+
+	// Exclude debug artifacts, source maps, dev credentials, local saves, and OS junk
+	"FileExclusion" "*.pdb"
+	"FileExclusion" "*.map"
+	"FileExclusion" "*.log"
+	"FileExclusion" "*.tmp"
+	"FileExclusion" ".DS_Store"
+	"FileExclusion" "Thumbs.db"
+	"FileExclusion" "steam_appid.txt"
+	"FileExclusion" "hangzhou_vice_save.json"
+	"FileExclusion" "**/__pycache__/*"
+}

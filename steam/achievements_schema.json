@@ -1,0 +1,158 @@
+{
+  "appId": 480,
+  "gameName": "杭城风云 VI：西湖霓虹 (Hangzhou Vice VI)",
+  "schemaVersion": 1,
+  "notes": "Upload or configure these 10 achievements in Steamworks Partner -> Stats & Achievements -> Achievements. Replace appId 480 with your official Steam Direct AppID before publishing.",
+  "achievements": [
+    {
+      "apiName": "FIRST_WHEELS",
+      "setBy": "client",
+      "hidden": false,
+      "icon": "assets/achievements/first_wheels.jpg",
+      "iconGray": "assets/achievements/first_wheels_gray.jpg",
+      "displayName": {
+        "schinese": "浙A上路",
+        "english": "Zhejiang-A Wheels"
+      },
+      "description": {
+        "schinese": "首次在杭州街头驾驶载具",
+        "english": "Drive your first vehicle on Hangzhou streets"
+      }
+    },
+    {
+      "apiName": "WEST_LAKE_DRIFT",
+      "setBy": "client",
+      "hidden": false,
+      "icon": "assets/achievements/west_lake_drift.jpg",
+      "iconGray": "assets/achievements/west_lake_drift_gray.jpg",
+      "displayName": {
+        "schinese": "西湖漂移王",
+        "english": "West Lake Drift King"
+      },
+      "description": {
+        "schinese": "累计漂移距离达到 300 米",
+        "english": "Accumulate 300m of tire-smoking drift"
+      }
+    },
+    {
+      "apiName": "LAKE_CAPTAIN",
+      "setBy": "client",
+      "hidden": false,
+      "icon": "assets/achievements/lake_captain.jpg",
+      "iconGray": "assets/achievements/lake_captain_gray.jpg",
+      "displayName": {
+        "schinese": "三潭船长",
+        "english": "West Lake Captain"
+      },
+      "description": {
+        "schinese": "驾驶西湖快艇畅游西湖水域",
+        "english": "Pilot the speedboat across West Lake"
+      }
+    },
+    {
+      "apiName": "STUNT_ACE",
+      "setBy": "client",
+      "hidden": false,
+      "icon": "assets/achievements/stunt_ace.jpg",
+      "iconGray": "assets/achievements/stunt_ace_gray.jpg",
+      "displayName": {
+        "schinese": "飞跃钱塘",
+        "english": "Qiantang Stunt Ace"
+      },
+      "description": {
+        "schinese": "完成任意一次飞车特技跳台",
+        "english": "Land a neon Stunt Jump anywhere in Hangzhou"
+      }
+    },
+    {
+      "apiName": "ESCAPE_ARTIST",
+      "setBy": "client",
+      "hidden": false,
+      "icon": "assets/achievements/escape_artist.jpg",
+      "iconGray": "assets/achievements/escape_artist_gray.jpg",
+      "displayName": {
+        "schinese": "逃出生天",
+        "english": "Neon Ghost"
+      },
+      "description": {
+        "schinese": "在通缉状态下成功甩掉铁骑或通过改装厂消星",
+        "english": "Escape a Wanted pursuit or respray at a Garage"
+      }
+    },
+    {
+      "apiName": "GOLDEN_GLOBE_HEIST",
+      "setBy": "client",
+      "hidden": false,
+      "icon": "assets/achievements/golden_globe_heist.jpg",
+      "iconGray": "assets/achievements/golden_globe_heist_gray.jpg",
+      "displayName": {
+        "schinese": "大金球潜行者",
+        "english": "Golden Globe Phantom"
+      },
+      "description": {
+        "schinese": "完成第三章「大金球之夜」行动",
+        "english": "Complete Chapter 3: Golden Globe Heist"
+      }
+    },
+    {
+      "apiName": "STREET_KING",
+      "setBy": "client",
+      "hidden": false,
+      "icon": "assets/achievements/street_king.jpg",
+      "iconGray": "assets/achievements/street_king_gray.jpg",
+      "displayName": {
+        "schinese": "高架车神",
+        "english": "Viaduct Street King"
+      },
+      "description": {
+        "schinese": "赢得第五章钱塘江地下飙车赛",
+        "english": "Win the Chapter 5 Qiantang Street Race"
+      }
+    },
+    {
+      "apiName": "JADE_HUNTER",
+      "setBy": "client",
+      "hidden": false,
+      "icon": "assets/achievements/jade_hunter.jpg",
+      "iconGray": "assets/achievements/jade_hunter_gray.jpg",
+      "displayName": {
+        "schinese": "龙井寻宝人",
+        "english": "Longjing Collector"
+      },
+      "description": {
+        "schinese": "收集至少 4 个杭州地标「龙井秘匣」",
+        "english": "Collect at least 4 Longjing Jade relics"
+      }
+    },
+    {
+      "apiName": "TAXI_HUSTLER",
+      "setBy": "client",
+      "hidden": false,
+      "icon": "assets/achievements/taxi_hustler.jpg",
+      "iconGray": "assets/achievements/taxi_hustler_gray.jpg",
+      "displayName": {
+        "schinese": "浙A金牌司机",
+        "english": "Hangzhou Fare Legend"
+      },
+      "description": {
+        "schinese": "完成一次出租车或小电驴闪送订单",
+        "english": "Complete an instant Taxi or E-Scooter delivery gig"
+      }
+    },
+    {
+      "apiName": "KING_OF_HANGZHOU",
+      "setBy": "client",
+      "hidden": false,
+      "icon": "assets/achievements/king_of_hangzhou.jpg",
+      "iconGray": "assets/achievements/king_of_hangzhou_gray.jpg",
+      "displayName": {
+        "schinese": "杭城风云主宰",
+        "english": "King of Hangzhou"
+      },
+      "description": {
+        "schinese": "通关全部 6 章主线剧情",
+        "english": "Complete all 6 Hangzhou Vice story chapters"
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "hangzhou-vice",
+  "productName": "杭城风云 VI: 西湖霓虹 (Hangzhou Vice VI)",
+  "version": "1.0.0",
+  "description": "Open-world 3D action-driving game set in Hangzhou, Zhejiang, China — Web & Steam ready",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "tsc && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "desktop:dev": "electron .",
+    "steam:build:win": "npm run build && electron-builder --win --x64",
+    "steam:build:linux": "npm run build && electron-builder --linux AppImage --x64",
+    "steam:build:mac": "npm run build && electron-builder --mac"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5"
+  },
+  "optionalDependencies": {
+    "steamworks.js": "^0.3.1"
+  }
+}

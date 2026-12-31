@@ -1,0 +1,21 @@
+"DepotBuildConfig"
+{
+	// Replace 481 with your official Windows x64 DepotID from Steamworks Partner (usually AppID + 1)
+	"DepotID" "481"
+
+	// Maps all files produced by `npm run steam:build:win` (electron-builder dir target)
+	// Relative to app_build.vdf's ContentRoot ("..")
+	"FileMapping"
+	{
+		"LocalPath" "release/win-unpacked/*"
+		"DepotPath" "."
+		"recursive" "1"
+	}
+
+	// Never upload debug symbols, local logs, or development steam_appid.txt to Steam depots
+	"FileExclusion" "*.pdb"
+	"FileExclusion" "*.map"
+	"FileExclusion" "*.log"
+	"FileExclusion" "steam_appid.txt"
+	"FileExclusion" ".DS_Store"
+}

@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta
+      name="description"
+      content="杭城风云 VI：西湖霓虹 (Hangzhou Vice VI) — 中国浙江杭州开放世界 3D 飞车动作沙盒游戏，西湖断桥、雷峰塔、湖滨银泰、河坊古街、钱江新城大金球与奥体大莲花全城自由驰骋。"
+    />
+    <meta name="theme-color" content="#0a0e16" />
+    <title>杭城风云 VI：西湖霓虹 | Hangzhou Vice VI</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b101b' stroke='%23ffb86c' stroke-width='3'/%3E%3Ccircle cx='32' cy='28' r='13' fill='%23ffb86c'/%3E%3Cpath d='M10 42 Q32 36 54 42' stroke='%231ee3cf' stroke-width='3.5' fill='none'/%3E%3Cpath d='M16 49 Q32 45 48 49' stroke='%23ff6b4a' stroke-width='2.5' fill='none'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <!-- Fullscreen WebGL Viewport -->
+    <div id="game-canvas-container" aria-label="Hangzhou Vice 3D World"></div>
+
+    <!-- Subtle Damage Vignette -->
+    <div id="damage-vignette" aria-hidden="true"></div>
+
+    <!-- ==================== TITLE SCREEN ==================== -->
+    <section id="title-screen" class="title-screen" role="dialog" aria-modal="true" aria-label="杭城风云 VI 主菜单">
+      <div class="title-backdrop" id="title-backdrop">
+        <img src="./assets/keyart.jpg" alt="杭城风云 VI 西湖霓虹 封面艺术" class="title-keyart" />
+        <div class="title-scrim"></div>
+      </div>
+
+      <header class="title-topbar">
+        <div class="title-badges">
+          <span class="edition-badge" id="title-steam-badge">
+            <span class="status-dot"></span>
+            <span id="title-steam-text">WEB &amp; STEAM EDITION</span>
+          </span>
+          <span class="edition-badge muted" id="title-gamepad-badge" hidden>
+            <span class="status-dot jade"></span>
+            <span id="title-gamepad-text">手柄已连接</span>
+          </span>
+        </div>
+
+        <div class="title-quick-controls">
+          <button type="button" class="pill-btn" id="btn-title-weather" title="切换预览天气">
+            <span class="pill-icon" id="title-weather-icon">🌅</span>
+            <span id="title-weather-label">西湖落日</span>
+          </button>
+          <button type="button" class="pill-btn" id="btn-title-lang" title="切换语言 / Switch Language">
+            <span id="title-lang-label">中文 / EN</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="title-content">
+        <div class="title-brand">
+          <p class="title-kicker" id="title-tagline">中国 · 浙江杭州开放世界飞车动作沙盒 · WEB &amp; STEAM 版</p>
+          <h1 class="title-logo" id="title-main">杭城风云 <span class="title-roman">VI</span></h1>
+          <p class="title-subtitle" id="title-sub">西湖霓虹 · HANGZHOU VICE</p>
+        </div>
+
+        <nav class="title-menu" aria-label="游戏模式选择">
+          <button type="button" class="menu-btn primary" id="btn-start-story">
+            <span class="menu-btn-label" id="label-start-story">进入杭州（剧情模式）</span>
+            <span class="menu-btn-meta">CHAPTER 01 – 06</span>
+          </button>
+
+          <button type="button" class="menu-btn accent" id="btn-continue" hidden>
+            <span class="menu-btn-label" id="label-continue">继续存档</span>
+            <span class="menu-btn-meta" id="continue-meta">RESUME</span>
+          </button>
+
+          <button type="button" class="menu-btn" id="btn-free-roam">
+            <span class="menu-btn-label" id="label-free-roam">自由漫游</span>
+            <span class="menu-btn-meta">OPEN HANGZHOU</span>
+          </button>
+
+          <div class="title-menu-row">
+            <button type="button" class="menu-btn compact" id="btn-title-controls">
+              <span id="label-title-controls">键位 / 手柄说明</span>
+            </button>
+            <button type="button" class="menu-btn compact" id="btn-title-settings">
+              <span id="label-title-settings">画质 / 语言 / Steam</span>
+            </button>
+          </div>
+        </nav>
+
+        <footer class="title-footer">
+          <span class="title-loc-pill">西湖断桥 · 雷峰塔 · 湖滨银泰 · 河坊街 · 大金球 · 奥体大莲花</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ==================== IN-GAME HUD ==================== -->
+    <div id="hud" class="hud hidden" aria-live="polite">
+      <!-- Top-Center: Mission Objective Banner -->
+      <div id="mission-banner" class="mission-banner hidden">
+        <div class="mission-banner-accent"></div>
+        <div class="mission-banner-body">
+          <div class="mission-banner-head">
+            <span class="mission-title" id="mission-title"></span>
+            <div class="mission-pills">
+              <span class="mission-dist hidden" id="mission-dist">0m</span>
+              <span class="mission-timer hidden" id="mission-timer">00:00</span>
+            </div>
+          </div>
+          <p class="mission-objective" id="mission-objective"></p>
+          <div class="hack-bar-wrap hidden" id="hack-bar-wrap">
+            <div class="hack-bar-label">
+              <span id="hack-bar-text">正在破解终端...</span>
+              <span id="hack-bar-pct">0%</span>
+            </div>
+            <div class="bar-track thin">
+              <div class="bar-fill jade" id="hack-bar-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Radio Station Toast -->
+      <div id="radio-toast" class="radio-toast hidden">
+        <div class="radio-eq" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="radio-info">
+          <span class="radio-freq" id="radio-freq">FM 91.8</span>
+          <span class="radio-name" id="radio-name">钱塘霓虹电台 · Synthwave</span>
+        </div>
+      </div>
+
+      <!-- Top-Right: Wanted Stars, Cash, Time, Perf, Menu -->
+      <div class="hud-top-right">
+        <div class="hud-status-row">
+          <span class="hud-mini-pill hidden" id="hud-gamepad-pill">🎮 手柄</span>
+          <span class="hud-mini-pill" id="hud-time">西湖落日</span>
+          <span class="hud-mini-pill mono" id="hud-fps">60 FPS</span>
+          <button type="button" class="hud-menu-btn" id="btn-hud-menu" title="打开杭州地图与菜单 [M / Esc]">
+            <kbd>M</kbd>
+            <span id="hud-menu-label">菜单</span>
+          </button>
+        </div>
+
+        <div class="hud-cash-row">
+          <div id="hud-cash" class="hud-cash">
+            <span class="cash-symbol">¥</span>
+            <span id="hud-cash-val">0</span>
+          </div>
+        </div>
+
+        <div id="wanted-stars" class="wanted-stars" aria-label="通缉等级">
+          <div class="stars-row" id="wanted-stars-row">
+            <svg class="wanted-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.92 6.08 6.68.92-4.86 4.68 1.18 6.62L12 17.52 6.08 20.7l1.18-6.62L2.4 9.4l6.68-.92L12 2.4z"/></svg>
+            <svg class="wanted-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.92 6.08 6.68.92-4.86 4.68 1.18 6.62L12 17.52 6.08 20.7l1.18-6.62L2.4 9.4l6.68-.92L12 2.4z"/></svg>
+            <svg class="wanted-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.92 6.08 6.68.92-4.86 4.68 1.18 6.62L12 17.52 6.08 20.7l1.18-6.62L2.4 9.4l6.68-.92L12 2.4z"/></svg>
+            <svg class="wanted-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.92 6.08 6.68.92-4.86 4.68 1.18 6.62L12 17.52 6.08 20.7l1.18-6.62L2.4 9.4l6.68-.92L12 2.4z"/></svg>
+            <svg class="wanted-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.92 6.08 6.68.92-4.86 4.68 1.18 6.62L12 17.52 6.08 20.7l1.18-6.62L2.4 9.4l6.68-.92L12 2.4z"/></svg>
+          </div>
+          <div class="escape-bar-wrap hidden" id="escape-bar-wrap">
+            <div class="bar-track thin">
+              <div class="bar-fill gold" id="escape-bar-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom-Left: GTA Radar Minimap + Vitals + District -->
+      <div class="hud-bottom-left">
+        <div class="district-badge" id="district-badge">
+          <span class="district-name" id="district-name">西湖风景区</span>
+          <span class="district-sep">·</span>
+          <span class="district-sub" id="district-sub">断桥 · 苏堤 · 雷峰塔</span>
+        </div>
+
+        <div class="radar-housing">
+          <canvas id="minimap-canvas" width="210" height="210" aria-label="杭州实时雷达小地图"></canvas>
+          <div class="radar-vitals">
+            <div class="vital-bar" title="生命值 Health">
+              <div class="bar-fill emerald" id="bar-health" style="width: 100%"></div>
+            </div>
+            <div class="vital-bar" title="体力 / 装甲 Stamina &amp; Armor">
+              <div class="bar-fill amber" id="bar-stamina" style="width: 100%"></div>
+            </div>
+            <div class="vital-bar" title="氮气 Nitro">
+              <div class="bar-fill jade" id="bar-nitro" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom-Center: Interaction Prompt, Dialogue, Controls Bar -->
+      <div class="hud-bottom-center">
+        <div id="interaction-prompt" class="interaction-prompt hidden"></div>
+
+        <div id="dialogue-box" class="dialogue-box hidden">
+          <span class="dialogue-speaker" id="dialogue-speaker"></span>
+          <p class="dialogue-text" id="dialogue-text"></p>
+        </div>
+
+        <div id="controls-bar" class="controls-bar">
+          <span class="controls-text" id="controls-hint-text">WASD 移动/驾驶 · Shift 氮气 · Space 漂移 · F 上下车 · R 电台 · T 天气 · P 摄影 · M 地图</span>
+          <button type="button" class="controls-toggle-btn" id="btn-toggle-controls" title="隐藏/显示按键提示 [H]">✕</button>
+        </div>
+      </div>
+
+      <!-- Bottom-Right: Speedometer / On-Foot EMP -->
+      <div class="hud-bottom-right">
+        <div id="speedometer" class="speedometer">
+          <!-- Vehicle Telemetry -->
+          <div class="speedo-vehicle hidden" id="speedo-vehicle">
+            <div class="speedo-top">
+              <div class="speedo-readout">
+                <span class="speedo-num" id="speedo-num">0</span>
+                <span class="speedo-unit" id="speedo-unit">KM/H</span>
+              </div>
+              <div class="speedo-badges">
+                <span class="speedo-tag drift hidden" id="badge-drift">DRIFT</span>
+                <span class="speedo-tag nitro hidden" id="badge-nitro">NITRO</span>
+                <span class="speedo-tag boat hidden" id="badge-boat">WATER</span>
+              </div>
+            </div>
+
+            <div class="speedo-bar-track">
+              <div class="speedo-bar-fill" id="speedo-bar-fill" style="width: 0%"></div>
+            </div>
+
+            <div class="speedo-meta">
+              <span class="vehicle-name" id="vehicle-name">蔚驰 GT-X 纯电超跑</span>
+              <span class="plate-pill ev" id="vehicle-plate">浙A·D88888</span>
+            </div>
+          </div>
+
+          <!-- On-Foot EMP & Tactical Pill -->
+          <div class="speedo-onfoot" id="speedo-onfoot">
+            <div class="emp-row">
+              <span class="emp-dot ready" id="emp-dot"></span>
+              <span class="emp-label" id="emp-label">EMP 脉冲就绪 [Q]</span>
+            </div>
+            <div class="bar-track thin">
+              <div class="bar-fill jade" id="emp-bar-fill" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cinematic Center Splash Banner -->
+      <div id="center-banner" class="center-banner hidden" role="status">
+        <div class="center-banner-inner">
+          <div class="center-banner-title" id="center-banner-title">MISSION PASSED</div>
+          <div class="center-banner-sub" id="center-banner-sub"></div>
+        </div>
+      </div>
+
+      <!-- Steam-Style Achievement Unlocked Toast -->
+      <div id="achievement-toast" class="achievement-toast hidden" role="status">
+        <div class="ach-toast-icon" id="ach-toast-icon">🏆</div>
+        <div class="ach-toast-body">
+          <div class="ach-toast-kicker" id="ach-toast-kicker">STEAM ACHIEVEMENT UNLOCKED</div>
+          <div class="ach-toast-title" id="ach-toast-title"></div>
+          <div class="ach-toast-desc" id="ach-toast-desc"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAUSE / MAP / GARAGE MODAL ==================== -->
+    <div id="pause-modal" class="pause-modal hidden" role="dialog" aria-modal="true" aria-label="杭城终端菜单">
+      <div class="pause-shell">
+        <header class="pause-header">
+          <div class="pause-title-group">
+            <h2 class="pause-title" id="pause-title">游戏暂停 · 杭城终端</h2>
+            <span class="pause-cash-pill">
+              <span class="cash-symbol">¥</span>
+              <span id="pause-cash-val">0</span>
+            </span>
+          </div>
+
+          <nav class="pause-tabs" role="tablist">
+            <button type="button" class="pause-tab active" role="tab" data-tab="map" id="tab-btn-map">杭州全景地图</button>
+            <button type="button" class="pause-tab" role="tab" data-tab="missions" id="tab-btn-missions">主线任务</button>
+            <button type="button" class="pause-tab" role="tab" data-tab="garage" id="tab-btn-garage">车库 &amp; 改装</button>
+            <button type="button" class="pause-tab" role="tab" data-tab="achievements" id="tab-btn-achievements">Steam 成就</button>
+            <button type="button" class="pause-tab" role="tab" data-tab="settings" id="tab-btn-settings">系统设置</button>
+          </nav>
+
+          <button type="button" class="resume-btn" id="btn-resume">
+            <span id="label-resume">继续游戏</span>
+            <kbd>ESC</kbd>
+          </button>
+        </header>
+
+        <main class="pause-body">
+          <!-- TAB 1: FULL-SCREEN HANGZHOU MAP -->
+          <section id="tab-map" class="tab-panel active">
+            <div class="map-layout">
+              <div class="map-stage">
+                <canvas id="fullmap-canvas" width="640" height="480" aria-label="杭州全景交互地图"></canvas>
+                <div class="map-tooltip hidden" id="fullmap-tooltip"></div>
+                <div class="map-hint-bar" id="map-fast-travel-hint">点击地图上的任意地标即可快速传送或导航</div>
+              </div>
+              <aside class="map-sidebar">
+                <div class="sidebar-header">
+                  <h3 id="map-landmarks-heading">杭州地标快速传送</h3>
+                  <span class="sidebar-sub" id="map-jades-counter">龙井秘匣 0/12</span>
+                </div>
+                <div class="landmark-list" id="map-landmark-list"></div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- TAB 2: STORY MISSIONS -->
+          <section id="tab-missions" class="tab-panel">
+            <div class="panel-header-row">
+              <div>
+                <h3 id="missions-heading">杭城主线剧情</h3>
+                <p class="panel-sub" id="missions-progress-text">已完成 0 / 6 章</p>
+              </div>
+            </div>
+            <div class="missions-grid" id="missions-list"></div>
+          </section>
+
+          <!-- TAB 3: GARAGE & TUNING -->
+          <section id="tab-garage" class="tab-panel">
+            <div class="garage-layout">
+              <div class="garage-vehicles-col">
+                <h3 class="section-label" id="garage-spawn-heading">立即召唤载具</h3>
+                <div class="vehicle-grid" id="garage-vehicle-list"></div>
+              </div>
+
+              <div class="garage-tuning-col">
+                <div class="tuning-block">
+                  <h3 class="section-label" id="garage-paint-heading">更换车漆</h3>
+                  <div class="paint-grid" id="garage-paint-list"></div>
+                </div>
+
+                <div class="tuning-block">
+                  <h3 class="section-label" id="garage-upgrade-heading">性能改装升级</h3>
+                  <div class="upgrade-list">
+                    <div class="upgrade-item">
+                      <div class="upgrade-info">
+                        <div class="upgrade-title" id="upgrade-nitro-title">升级氮气容量</div>
+                        <div class="upgrade-pips" id="upgrade-nitro-pips"></div>
+                      </div>
+                      <button type="button" class="action-btn" id="btn-upgrade-nitro">¥ 1,500</button>
+                    </div>
+
+                    <div class="upgrade-item">
+                      <div class="upgrade-info">
+                        <div class="upgrade-title" id="upgrade-armor-title">升级车身装甲</div>
+                        <div class="upgrade-pips" id="upgrade-armor-pips"></div>
+                      </div>
+                      <button type="button" class="action-btn" id="btn-upgrade-armor">¥ 1,500</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 4: STEAM ACHIEVEMENTS -->
+          <section id="tab-achievements" class="tab-panel">
+            <div class="panel-header-row">
+              <div>
+                <h3 id="ach-heading">Steam 成就进度</h3>
+                <p class="panel-sub" id="ach-progress-text">0 / 10 已解锁</p>
+              </div>
+              <div class="steam-status-pill" id="ach-steam-pill">
+                <span class="status-dot"></span>
+                <span id="ach-steam-status-text">Web 浏览器模式（支持导出 Steam 桌面版）</span>
+              </div>
+            </div>
+            <div class="achievements-grid" id="achievements-list"></div>
+          </section>
+
+          <!-- TAB 5: SETTINGS & CONTROLS -->
+          <section id="tab-settings" class="tab-panel">
+            <div class="settings-layout">
+              <div class="settings-col">
+                <div class="setting-group">
+                  <label class="section-label" id="settings-weather-label">时间与天气 [T]</label>
+                  <div class="preset-grid" id="settings-weather-grid">
+                    <button type="button" class="preset-btn" data-preset="sunset">🌅 <span data-preset-label="sunset">西湖落日</span></button>
+                    <button type="button" class="preset-btn" data-preset="night">🌃 <span data-preset-label="night">钱江霓虹</span></button>
+                    <button type="button" class="preset-btn" data-preset="rain">🌧️ <span data-preset-label="rain">江南烟雨</span></button>
+                    <button type="button" class="preset-btn" data-preset="dawn">🌤️ <span data-preset-label="dawn">钱塘晨曦</span></button>
+                  </div>
+                </div>
+
+                <div class="setting-group">
+                  <div class="setting-row">
+                    <label class="section-label" for="select-quality" id="settings-quality-label">画质预设 / Graphics</label>
+                    <select id="select-quality" class="setting-select" aria-label="画质预设 / Graphics Quality">
+                      <option value="high">高画质 · High</option>
+                      <option value="balanced" selected>均衡 · Balanced</option>
+                      <option value="fast">性能优先 · Fast</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="setting-group">
+                  <label class="section-label" id="settings-lang-label">语言 / Language</label>
+                  <div class="segmented-control">
+                    <button type="button" class="seg-btn active" data-lang="zh" id="btn-lang-zh">简体中文</button>
+                    <button type="button" class="seg-btn" data-lang="en" id="btn-lang-en">English</button>
+                  </div>
+                </div>
+
+                <div class="setting-group">
+                  <div class="slider-header">
+                    <label class="section-label" for="volume-slider" id="settings-volume-label">主音量</label>
+                    <span class="mono" id="volume-val">75%</span>
+                  </div>
+                  <input type="range" id="volume-slider" class="range-slider" min="0" max="100" value="75" />
+                </div>
+
+                <div class="setting-group">
+                  <label class="section-label" id="settings-save-label">存档与 Steam 云同步</label>
+                  <div class="save-actions">
+                    <button type="button" class="action-btn primary" id="btn-save-now">保存进度</button>
+                    <button type="button" class="action-btn danger" id="btn-reset-save">重置存档</button>
+                  </div>
+                  <p class="save-feedback hidden" id="save-feedback"></p>
+                </div>
+              </div>
+
+              <div class="settings-col">
+                <div class="setting-group">
+                  <div class="controls-ref-header">
+                    <label class="section-label" id="controls-ref-heading">键盘 &amp; 手柄操作指南</label>
+                    <span class="gamepad-pill" id="settings-gamepad-pill">Xbox / DualSense / Steam Deck</span>
+                  </div>
+                  <div class="controls-table" id="controls-ref-table"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

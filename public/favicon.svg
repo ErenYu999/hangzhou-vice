@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="bg-obsidian" cx="50%" cy="38%" r="62%">
+      <stop offset="0%" stop-color="#182235" />
+      <stop offset="60%" stop-color="#0d1320" />
+      <stop offset="100%" stop-color="#080b12" />
+    </radialGradient>
+
+    <linearGradient id="rim-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFB86C" />
+      <stop offset="50%" stop-color="#FF6B4A" />
+      <stop offset="100%" stop-color="#1EE3CF" />
+    </linearGradient>
+
+    <radialGradient id="sunset-halo" cx="50%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#FFB86C" stop-opacity="0.48" />
+      <stop offset="55%" stop-color="#FF6B4A" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#FF6B4A" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="globe-grad" x1="30%" y1="8%" x2="75%" y2="95%">
+      <stop offset="0%" stop-color="#FFF0C4" />
+      <stop offset="38%" stop-color="#FFB86C" />
+      <stop offset="82%" stop-color="#FF6B4A" />
+      <stop offset="100%" stop-color="#D9483B" />
+    </linearGradient>
+
+    <linearGradient id="arch-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF6B4A" stop-opacity="0.2" />
+      <stop offset="50%" stop-color="#FFB86C" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#FF6B4A" stop-opacity="0.2" />
+    </linearGradient>
+
+    <linearGradient id="jade-ripple" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1EE3CF" stop-opacity="0.18" />
+      <stop offset="30%" stop-color="#1EE3CF" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#9EF7ED" stop-opacity="1" />
+      <stop offset="70%" stop-color="#1EE3CF" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#1EE3CF" stop-opacity="0.18" />
+    </linearGradient>
+
+    <clipPath id="circle-clip">
+      <circle cx="32" cy="32" r="29" />
+    </clipPath>
+
+    <clipPath id="globe-clip">
+      <circle cx="32" cy="26.5" r="13" />
+    </clipPath>
+  </defs>
+
+  <!-- Deep Obsidian Circle Base -->
+  <circle cx="32" cy="32" r="30" fill="url(#bg-obsidian)" />
+
+  <g clip-path="url(#circle-clip)">
+    <!-- Warm Sunset Halo -->
+    <circle cx="32" cy="29" r="25" fill="url(#sunset-halo)" />
+
+    <!-- Subtle Sunset Arch framing the Golden Globe -->
+    <path
+      d="M 10 40 A 22 22 0 0 1 54 40"
+      fill="none"
+      stroke="url(#arch-grad)"
+      stroke-width="1.6"
+      stroke-linecap="round"
+    />
+
+    <!-- Iconic Hangzhou InterContinental Golden Globe -->
+    <circle cx="32" cy="26.5" r="13" fill="url(#globe-grad)" />
+
+    <!-- Signature Horizontal Architectural Facade Ribs -->
+    <g clip-path="url(#globe-clip)" fill="none" stroke="#0a0e16" stroke-opacity="0.28" stroke-width="1.35">
+      <path d="M 17 21 Q 32 23.5 47 21" />
+      <path d="M 17 26.5 Q 32 29 47 26.5" />
+      <path d="M 17 32 Q 32 34.5 47 32" />
+    </g>
+
+    <!-- Specular Rim Highlight on Globe -->
+    <circle
+      cx="32"
+      cy="26.5"
+      r="12.4"
+      fill="none"
+      stroke="#FFF4D4"
+      stroke-opacity="0.55"
+      stroke-width="1"
+    />
+
+    <!-- West Lake Dark Water Plane -->
+    <rect x="0" y="39.5" width="64" height="25" fill="#07131c" fill-opacity="0.88" />
+
+    <!-- Glowing Jade West Lake Horizon & Ripples -->
+    <line x1="7" y1="40" x2="57" y2="40" stroke="url(#jade-ripple)" stroke-width="2.2" stroke-linecap="round" />
+    <line x1="13" y1="45" x2="51" y2="45" stroke="#1EE3CF" stroke-opacity="0.85" stroke-width="2" stroke-linecap="round" />
+    <line x1="23" y1="45" x2="41" y2="45" stroke="#FFB86C" stroke-opacity="0.82" stroke-width="2" stroke-linecap="round" />
+    <line x1="19" y1="50" x2="45" y2="50" stroke="#1EE3CF" stroke-opacity="0.62" stroke-width="1.8" stroke-linecap="round" />
+    <line x1="27" y1="50" x2="37" y2="50" stroke="#FF6B4A" stroke-opacity="0.68" stroke-width="1.8" stroke-linecap="round" />
+    <line x1="25" y1="55" x2="39" y2="55" stroke="#1EE3CF" stroke-opacity="0.4" stroke-width="1.6" stroke-linecap="round" />
+  </g>
+
+  <!-- Crisp Metallic Rim -->
+  <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#rim-grad)" stroke-width="2" />
+</svg>
