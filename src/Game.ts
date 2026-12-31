@@ -28,6 +28,7 @@ import type {
 } from './types';
 import { HangzhouPhone } from './ui/HangzhouPhone';
 import { HUD } from './ui/HUD';
+import { MobileControls } from './ui/MobileControls';
 import { HangzhouCityDetails } from './world/CityDetails';
 import {
   COLLECTIBLES,
@@ -67,6 +68,7 @@ export class HangzhouViceGame {
   private steam: SteamBridge;
   private hud: HUD;
   private phone: HangzhouPhone;
+  private mobile: MobileControls;
   private photoMode: PhotoModeController;
   private discovery: DiscoveryTracker;
   private cheats: CheatCodeDetector;
@@ -158,7 +160,35 @@ export class HangzhouViceGame {
       onCycleCamera: () => this.cycleCameraMode(),
     });
 
-    // Quality Preset Selector
+    // Multi-Touch Mobile Controls (auto-activates on phones & tablets)
+    this.mobile = new MobileControls(this.renderer.domElement, {
+      onEnterExit: () => {
+        this.audio.unlock();
+        this.ambientAudio.unlock();
+        this.handleEnterExitVehicle();
+      },
+      onEmp: () => this.handleEmpPulse(),
+      onCycleCamera: () => this.cycleCameraMode(),
+      onTogglePhone: () => {
+        this.audio.playClick();
+        this.phone.toggle();
+      },
+      onCycleWeather: () => this.cycleWeather(),
+      onCycleRadio: () => this.cycleRadio(),
+      onOpenMap: () => {
+        this.phone.close();
+        this.paused = true;
+        this.hud.openPauseMenu('map');
+        this.syncHudMissions();
+      },
+      onGarageOrTaxi: () => {
+        this.handleGarageService();
+        this.handleStartTaxiGig();
+      },
+      onCameraDrag: (dx, dy) => this.cameraRig.onMouseOrbit(dx, dy),
+    });
+
+    // Quality Preset Selector (default balanced, cap mobile DPR smoothly)
     const qualitySel = document.getElementById('select-quality') as HTMLSelectElement | null;
     if (qualitySel) {
       this.applyQualityPreset((qualitySel.value as QualityLevel) || 'balanced');
@@ -941,6 +971,11 @@ export class HangzhouViceGame {
 
     const nightFactor = this.sky.getNightFactor();
 
+    // Keep mobile touch overlay visible only during active gameplay (hidden on title/pause/phone/photo)
+    this.mobile.setVisible(
+      this.started && !this.paused && !this.photoMode.active && !this.phone.isOpen(),
+    );
+
     // Title screen live orbital vista over West Lake, Golden Globe & Drone Show
     if (!this.started) {
       this.elapsed += rawDt;
@@ -1043,6 +1078,8 @@ export class HangzhouViceGame {
     let playerSpeed = 0;
     let isNitroActive = false;
 
+    const mob = this.mobile.state;
+
     if (v) {
       const kThrottle =
         (this.keys.has('KeyW') || this.keys.has('ArrowUp') ? 1 : 0) -
@@ -1050,15 +1087,26 @@ export class HangzhouViceGame {
       const kSteer =
         (this.keys.has('KeyA') || this.keys.has('ArrowLeft') ? 1 : 0) -
         (this.keys.has('KeyD') || this.keys.has('ArrowRight') ? 1 : 0);
-      const handbrake = this.keys.has('Space') || pad.jumpOrHandbrake;
+      const handbrake = this.keys.has('Space') || pad.jumpOrHandbrake || mob.jumpOrHandbrake;
       const nitro =
-        this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || pad.sprintOrNitro;
+        this.keys.has('ShiftLeft') ||
+        this.keys.has('ShiftRight') ||
+        pad.sprintOrNitro ||
+        mob.sprintOrNitro;
 
+      const mobThrottle = mob.throttle - mob.brake;
       const throttle =
-        pad.connected && (pad.throttle > 0.05 || pad.brake > 0.05)
-          ? pad.throttle - pad.brake
-          : kThrottle;
-      const steer = pad.connected && Math.abs(pad.steer) > 0.05 ? -pad.steer : kSteer;
+        Math.abs(mobThrottle) > 0.05
+          ? mobThrottle
+          : pad.connected && (pad.throttle > 0.05 || pad.brake > 0.05)
+            ? pad.throttle - pad.brake
+            : kThrottle;
+      const steer =
+        Math.abs(mob.steer) > 0.05
+          ? mob.steer
+          : pad.connected && Math.abs(pad.steer) > 0.05
+            ? -pad.steer
+            : kSteer;
       this.lastSteerInput = steer;
 
       const ev = v.update(
@@ -1168,11 +1216,24 @@ export class HangzhouViceGame {
       const kMoveX =
         (this.keys.has('KeyD') || this.keys.has('ArrowRight') ? 1 : 0) -
         (this.keys.has('KeyA') || this.keys.has('ArrowLeft') ? 1 : 0);
-      const moveX = pad.connected && Math.abs(pad.moveX) > 0.05 ? pad.moveX : kMoveX;
-      const moveZ = pad.connected && Math.abs(pad.moveZ) > 0.05 ? -pad.moveZ : kMoveZ;
+      const moveX =
+        Math.abs(mob.moveX) > 0.05
+          ? mob.moveX
+          : pad.connected && Math.abs(pad.moveX) > 0.05
+            ? pad.moveX
+            : kMoveX;
+      const moveZ =
+        Math.abs(mob.moveZ) > 0.05
+          ? mob.moveZ
+          : pad.connected && Math.abs(pad.moveZ) > 0.05
+            ? -pad.moveZ
+            : kMoveZ;
       const sprint =
-        this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || pad.sprintOrNitro;
-      const jump = this.keys.has('Space') || pad.jumpOrHandbrake;
+        this.keys.has('ShiftLeft') ||
+        this.keys.has('ShiftRight') ||
+        pad.sprintOrNitro ||
+        mob.sprintOrNitro;
+      const jump = this.keys.has('Space') || pad.jumpOrHandbrake || mob.jumpOrHandbrake;
 
       this.player.update(
         dt,
@@ -1521,9 +1582,13 @@ export class HangzhouViceGame {
 
     // 7. Contextual prompt & HUD Frame Update
     let promptText = '';
+    let nearEnterable = false;
+    let hasMobileExtra = false;
+    let mobileExtraLabel = '';
     if (!v) {
       const nearV = this.traffic.findNearestEnterableVehicle(this.player.x, this.player.z, 7.5);
       if (nearV) {
+        nearEnterable = true;
         const vName = lang === 'zh' ? nearV.spec.nameZh : nearV.spec.nameEn;
         promptText = nearV.spec.isBoat
           ? `${t(lang, 'pressFBoard')} ${vName}`
@@ -1535,14 +1600,19 @@ export class HangzhouViceGame {
         GARAGES.some((g) => Math.hypot(v.x - g.x, v.z - g.z) <= g.radius + 4);
       if (nearGarage) {
         promptText = t(lang, 'pressGarage');
+        hasMobileExtra = true;
+        mobileExtraLabel = lang === 'zh' ? '🔧 喷漆消星' : '🔧 Respray';
       } else if (
         (v.spec.type === 'taxi' || v.spec.type === 'escooter') &&
         !this.missions.activeMission &&
         !this.missions.taxiTarget
       ) {
         promptText = t(lang, 'pressGTaxi');
+        hasMobileExtra = true;
+        mobileExtraLabel = lang === 'zh' ? '🚕 立即接单' : '🚕 Start Gig';
       }
     }
+    this.mobile.setContext(Boolean(v), nearEnterable, hasMobileExtra, mobileExtraLabel);
 
     const dynStatus = this.dynamicEvents.getStatus();
     const activeTarget = this.missions.getActiveTarget();
